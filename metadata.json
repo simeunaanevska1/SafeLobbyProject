@@ -1,0 +1,6 @@
+{
+  "name": "SafeLobby",
+  "description": "An interactive gaming safety mission hub featuring glowing sci-fi mission cards, adaptive scenarios, XP progression, and unlockable badges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
