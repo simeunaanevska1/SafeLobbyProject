@@ -7,7 +7,7 @@ import {
   ChevronRight,
   Lock,
   CheckCircle2,
-  RotateCcw,
+  GitBranch,
 } from "lucide-react";
 import {
   BADGES,
@@ -18,6 +18,7 @@ import {
   MissionDef,
   MissionId,
   INSPECTION_CASES,
+  FINAL_CHECK_QUESTIONS,
 } from "../data/missions";
 import {
   BadgeCrest,
@@ -25,14 +26,19 @@ import {
   CitySkyline,
   ClipboardArt,
   HoodedPhantomArt,
+  ProfileAvatarId,
   SafeLobbyLogo,
   TrophyArt,
   XpStarIcon,
 } from "./SafeLobbyArt";
 import { InspectionLobby } from "./InspectionLobby";
 import { StartScreen } from "./StartScreen";
+import { ActivityLogItem, ProfileDashboard } from "./ProfileDashboard";
+import { FinalCheckView } from "./FinalCheckView";
+import { RoadmapView } from "./RoadmapView";
+import { DEFAULT_ROADMAP_STATS, ROADMAP_NODES, RoadmapNodeStat } from "../data/roadmap";
 
-type NavTab = "missions" | "achievements" | "profile";
+type NavTab = "missions" | "roadmap" | "achievements" | "profile";
 type ScreenMode = "start" | "hub";
 
 interface ProgressState {
@@ -40,19 +46,37 @@ interface ProgressState {
   completed: MissionId[];
   earnedBadges: BadgeId[];
   bestScores: Partial<Record<MissionId, number>>;
+  avatarId: ProfileAvatarId;
+  correctDecisions: number;
+  mistakes: number;
+  recentActivity: ActivityLogItem[];
+  roadmapStats: Record<string, RoadmapNodeStat>;
 }
 
+const PLAYER_NAME = "AnonymousWinner";
 const STORAGE_KEY = "safelobby_progress_v1";
+
+const DEFAULT_ACTIVITY: ActivityLogItem[] = [
+  { id: "act-1", label: "Marked a message as Not Scam", time: "2 min ago", kind: "safe" },
+  { id: "act-2", label: "Identified a phishing link", time: "5 min ago", kind: "danger" },
+  { id: "act-3", label: "Marked a message as Not Spam", time: "8 min ago", kind: "safe" },
+];
 
 const DEFAULT_PROGRESS: ProgressState = {
   xp: 120,
   completed: [],
   earnedBadges: ["shield", "crown"],
   bestScores: {},
+  avatarId: "cyber_girl",
+  correctDecisions: 12,
+  mistakes: 3,
+  recentActivity: DEFAULT_ACTIVITY,
+  roadmapStats: DEFAULT_ROADMAP_STATS,
 };
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "missions", label: "Missions", icon: Gamepad2 },
+  { id: "roadmap", label: "Roadmap", icon: GitBranch },
   { id: "achievements", label: "Achievements", icon: Trophy },
   { id: "profile", label: "Profile", icon: User },
 ];
@@ -72,6 +96,20 @@ export default function MissionSelect() {
             ? parsed.earnedBadges
             : DEFAULT_PROGRESS.earnedBadges,
           bestScores: parsed.bestScores ?? {},
+          avatarId: parsed.avatarId ?? DEFAULT_PROGRESS.avatarId,
+          correctDecisions:
+            typeof parsed.correctDecisions === "number"
+              ? parsed.correctDecisions
+              : DEFAULT_PROGRESS.correctDecisions,
+          mistakes:
+            typeof parsed.mistakes === "number"
+              ? parsed.mistakes
+              : DEFAULT_PROGRESS.mistakes,
+          recentActivity:
+            Array.isArray(parsed.recentActivity) && parsed.recentActivity.length > 0
+              ? parsed.recentActivity
+              : DEFAULT_ACTIVITY,
+          roadmapStats: parsed.roadmapStats ?? DEFAULT_ROADMAP_STATS,
         };
       }
     } catch {
@@ -98,20 +136,22 @@ export default function MissionSelect() {
   const xpInLevel = progress.xp % xpPerLevel;
   const xpPct = Math.min(100, Math.round((xpInLevel / xpPerLevel) * 100));
 
-  const isFinalUnlocked =
-    progress.completed.includes("initial") || progress.completed.includes("adaptive");
+  const isFinalUnlocked = true;
 
   function handleStartMission(mission: MissionDef) {
-    if (mission.id === "final" && !isFinalUnlocked) {
-      setLockedNotice(true);
-      window.setTimeout(() => setLockedNotice(false), 3600);
-      return;
-    }
     setLockedNotice(false);
     setActiveMission(mission);
   }
 
-  function handleCompleteMission(missionId: MissionId, xpEarned: number, scorePct: number) {
+  function handleCompleteMission(
+    missionId: MissionId,
+    xpEarned: number,
+    scorePct: number,
+    correctCount = 0,
+    mistakeCount = 0
+  ) {
+    const missionLabel =
+      MISSIONS.find((m) => m.id === missionId)?.title ?? "Mission";
     setProgress((prev) => {
       const completed = prev.completed.includes(missionId)
         ? prev.completed
@@ -123,7 +163,14 @@ export default function MissionSelect() {
       if (missionId === "final" && scorePct >= 80) {
         earnedBadges.add("hunter");
       }
+      const newEntry: ActivityLogItem = {
+        id: `act-${Date.now()}`,
+        label: `Completed ${missionLabel} (${scorePct}%)`,
+        time: "Just now",
+        kind: scorePct >= 66 ? "safe" : "danger",
+      };
       return {
+        ...prev,
         xp: prev.xp + xpEarned,
         completed,
         earnedBadges: Array.from(earnedBadges),
@@ -131,6 +178,9 @@ export default function MissionSelect() {
           ...prev.bestScores,
           [missionId]: Math.max(prev.bestScores[missionId] ?? 0, scorePct),
         },
+        correctDecisions: prev.correctDecisions + correctCount,
+        mistakes: prev.mistakes + mistakeCount,
+        recentActivity: [newEntry, ...prev.recentActivity].slice(0, 5),
       };
     });
   }
@@ -139,6 +189,44 @@ export default function MissionSelect() {
     setProgress(DEFAULT_PROGRESS);
     setHighlightedBadge(null);
     setSelectedCategory(null);
+  }
+
+  function handleNextMission() {
+    const next =
+      MISSIONS.find((m) => !progress.completed.includes(m.id) && (m.id !== "final" || isFinalUnlocked)) ??
+      MISSIONS.find((m) => m.id === "adaptive") ??
+      MISSIONS[0];
+    setTab("missions");
+    setActiveMission(next);
+  }
+
+  function handleRoadmapNodeResult(nodeId: string, correct: boolean, xpEarned: number) {
+    const nodeTitle = ROADMAP_NODES.find((n) => n.id === nodeId)?.title ?? "Scenario";
+    setProgress((prev) => {
+      const cur = prev.roadmapStats[nodeId] ?? { mastered: false, misses: 0, replays: 0 };
+      const updatedStat: RoadmapNodeStat = {
+        mastered: correct ? true : cur.mastered,
+        misses: correct ? cur.misses : cur.misses + 1,
+        replays: cur.replays + 1,
+      };
+      const newEntry: ActivityLogItem = {
+        id: `act-${Date.now()}`,
+        label: correct ? `Mastered replay: ${nodeTitle}` : `Reviewed replay: ${nodeTitle}`,
+        time: "Just now",
+        kind: correct ? "safe" : "danger",
+      };
+      return {
+        ...prev,
+        xp: prev.xp + xpEarned,
+        correctDecisions: prev.correctDecisions + (correct ? 1 : 0),
+        mistakes: prev.mistakes + (correct ? 0 : 1),
+        recentActivity: [newEntry, ...prev.recentActivity].slice(0, 5),
+        roadmapStats: {
+          ...prev.roadmapStats,
+          [nodeId]: updatedStat,
+        },
+      };
+    });
   }
 
   const activeCategoryObj = CATEGORIES.find((c) => c.id === selectedCategory) ?? null;
@@ -257,12 +345,22 @@ export default function MissionSelect() {
       {/* ===== Main Content ===== */}
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-4 sm:px-6 lg:px-8 pt-5 pb-8">
         {activeMission ? (
-          <InspectionLobby
-            mission={activeMission}
-            cases={INSPECTION_CASES[activeMission.id]}
-            onExit={() => setActiveMission(null)}
-            onComplete={handleCompleteMission}
-          />
+          activeMission.id === "final" ? (
+            <FinalCheckView
+              questions={FINAL_CHECK_QUESTIONS}
+              onBack={() => setActiveMission(null)}
+              onComplete={(xpEarned, scorePct, correctCount, mistakeCount) =>
+                handleCompleteMission("final", xpEarned, scorePct, correctCount, mistakeCount)
+              }
+            />
+          ) : (
+            <InspectionLobby
+              mission={activeMission}
+              cases={INSPECTION_CASES[activeMission.id]}
+              onExit={() => setActiveMission(null)}
+              onComplete={handleCompleteMission}
+            />
+          )
         ) : (
         <>
         {tab === "missions" && (
@@ -508,6 +606,16 @@ export default function MissionSelect() {
           </div>
         )}
 
+        {tab === "roadmap" && (
+          <RoadmapView
+            playerName={PLAYER_NAME}
+            avatarId={progress.avatarId}
+            level={level}
+            nodeStats={progress.roadmapStats}
+            onNodeResult={handleRoadmapNodeResult}
+          />
+        )}
+
         {tab === "achievements" && (
           <section className="flex flex-col gap-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -564,49 +672,28 @@ export default function MissionSelect() {
         )}
 
         {tab === "profile" && (
-          <section className="flex flex-col gap-6 max-w-4xl">
-            <h1 className="font-display text-3xl sm:text-[38px] font-bold tracking-tight text-white leading-none">
-              Player Profile
-            </h1>
-
-            <div className="mission-card mission-card-blue p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="relative z-10 flex items-center gap-5">
-                <div className="flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-cyan-300/70 bg-blue-950/80 shadow-[0_0_24px_rgba(56,189,248,0.45)]">
-                  <XpStarIcon className="w-12 h-12" />
-                </div>
-                <div>
-                  <h2 className="font-display text-3xl font-bold text-white">SimeunaA</h2>
-                  <p className="text-sm text-cyan-200 tabular-nums">
-                    Level {level} · {progress.xp} Total XP
-                  </p>
-                  <p className="mt-1 text-xs text-slate-300 tabular-nums">
-                    {progress.completed.length} / {MISSIONS.length} Missions completed ·{" "}
-                    {progress.earnedBadges.length} / {BADGES.length} Badges
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={handleResetProgress}
-                className="relative z-10 flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
-              >
-                <RotateCcw className="h-4 w-4" />
-                <span>Reset Progress</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {CATEGORIES.map((cat) => (
-                <div key={cat.id} className="tech-panel p-5 flex items-start gap-3.5">
-                  <CategoryHexIcon category={cat.id} className="w-7 h-7 mt-0.5" />
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-white">{cat.label}</h3>
-                    <p className="mt-1 text-sm text-slate-300 leading-relaxed">{cat.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <ProfileDashboard
+            playerName={PLAYER_NAME}
+            avatarId={progress.avatarId}
+            level={level}
+            xpInLevel={xpInLevel}
+            xpPerLevel={xpPerLevel}
+            correctDecisions={progress.correctDecisions}
+            mistakes={progress.mistakes}
+            earnedBadges={progress.earnedBadges}
+            completedMissions={progress.completed}
+            recentActivity={progress.recentActivity}
+            onChangeAvatar={(next) =>
+              setProgress((prev) => ({ ...prev, avatarId: next }))
+            }
+            onGoHome={() => {
+              setActiveMission(null);
+              setScreen("start");
+            }}
+            onGoAchievements={() => setTab("achievements")}
+            onNextMission={handleNextMission}
+            onResetProgress={handleResetProgress}
+          />
         )}
         </>
         )}

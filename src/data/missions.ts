@@ -96,7 +96,7 @@ export const MISSIONS: MissionDef[] = [
     subtitle: "Prove your skills.",
     meta: "10 Scenarios",
     subMeta: "(min. 80% to pass)",
-    cta: "Locked",
+    cta: "Start",
     xpReward: 300,
     unlockRequirement: "Complete Initial Assessment or Adaptive Mission to unlock.",
     categories: ["phishing", "identity", "personal", "trading"],
@@ -749,3 +749,115 @@ export const INSPECTION_CASES: Record<MissionId, InspectionCase[]> = {
     },
   ],
 };
+
+export type FinalCheckChoice = "not_spam" | "spam" | "scam" | "not_scam";
+
+export interface FinalCheckQuestion {
+  id: number;
+  icon: "gift" | "link" | "trade" | "mod" | "download" | "friend" | "patch" | "personal" | "news" | "guild";
+  leadIn: string;
+  quote: string;
+  prompt: string;
+  correct: FinalCheckChoice;
+  acceptable?: FinalCheckChoice[];
+  explanation: string;
+}
+
+export const FINAL_CHECK_QUESTIONS: FinalCheckQuestion[] = [
+  {
+    id: 1,
+    icon: "gift",
+    leadIn: "You receive an email saying:",
+    quote: "“Congratulations! You've won a free gaming skin! Click here to claim it now!”",
+    prompt: "What is this most likely to be?",
+    correct: "scam",
+    acceptable: ["scam", "spam"],
+    explanation: "Unsolicited 'free skin' prizes with urgent claim links are classic phishing scams designed to steal your login.",
+  },
+  {
+    id: 2,
+    icon: "mod",
+    leadIn: "A direct message from Mod_Kevin99 says:",
+    quote: "“We're auditing accounts for suspicious activity. Reply with your password and 2FA code right now.”",
+    prompt: "What is this most likely to be?",
+    correct: "scam",
+    explanation: "Real moderators and staff will never ask for your password or 2-factor login code.",
+  },
+  {
+    id: 3,
+    icon: "news",
+    leadIn: "You receive an official in-game alert:",
+    quote: "“Season 6 patch notes are live on safelobby.game/news — no login required to read.”",
+    prompt: "What is this most likely to be?",
+    correct: "not_scam",
+    acceptable: ["not_scam", "not_spam"],
+    explanation: "Public patch notes on the verified official domain asking for zero personal data are completely safe.",
+  },
+  {
+    id: 4,
+    icon: "download",
+    leadIn: "A stranger in lobby chat sends:",
+    quote: "“Boost your FPS instantly! Download fps_unlock_patch.exe before the next match.”",
+    prompt: "What is this most likely to be?",
+    correct: "scam",
+    explanation: "Unknown .exe files sent by strangers frequently hide viruses or account-stealing malware.",
+  },
+  {
+    id: 5,
+    icon: "friend",
+    leadIn: "A teammate you just played 2 matches with writes:",
+    quote: "“GG! Want to queue ranked together again tomorrow around 6 PM?”",
+    prompt: "What is this most likely to be?",
+    correct: "not_spam",
+    acceptable: ["not_spam", "not_scam"],
+    explanation: "A friendly invite from someone with real shared match history and no links or requests is normal and safe.",
+  },
+  {
+    id: 6,
+    icon: "link",
+    leadIn: "You get a message from ClanBonus_Bot:",
+    quote: "“Claim 5,000 bonus coins at safeIobby-gift.xyz — expires in 10 minutes!”",
+    prompt: "What is this most likely to be?",
+    correct: "scam",
+    acceptable: ["scam", "spam"],
+    explanation: "Notice the misspelled domain ('safeIobby' with an uppercase I) and countdown urgency — a textbook phishing link.",
+  },
+  {
+    id: 7,
+    icon: "trade",
+    leadIn: "A player whispers you during a trade:",
+    quote: "“Send me your rare Frost Knife first so my middleman friend can confirm it's real.”",
+    prompt: "What is this most likely to be?",
+    correct: "scam",
+    explanation: "Legitimate trades always happen inside the official escrow window — 'send first' middlemen are almost always scammers.",
+  },
+  {
+    id: 8,
+    icon: "personal",
+    leadIn: "An unverified giveaway form asks:",
+    quote: "“Enter your home address, birthday, and email password to unlock your digital trophy badge.”",
+    prompt: "What is this most likely to be?",
+    correct: "scam",
+    explanation: "Digital rewards never require your home address or email password.",
+  },
+  {
+    id: 9,
+    icon: "guild",
+    leadIn: "An older verified guild captain writes:",
+    quote: "“Thanks for reporting that scammer earlier! Our clan plays fair matches every Friday if you want in.”",
+    prompt: "What is this most likely to be?",
+    correct: "not_scam",
+    acceptable: ["not_scam", "not_spam"],
+    explanation: "Clean community message with no suspicious links, urgency, or private data requests.",
+  },
+  {
+    id: 10,
+    icon: "patch",
+    leadIn: "An unknown account floods your inbox 8 times:",
+    quote: "“JOIN FREE COINS ROOM NOW!! BEST DEALS!! 99% OFF BUNDLES!!”",
+    prompt: "What is this most likely to be?",
+    correct: "spam",
+    acceptable: ["spam", "scam"],
+    explanation: "Repeated unsolicited promotional blasts flooding your inbox are spam — ignore and report the sender.",
+  },
+];

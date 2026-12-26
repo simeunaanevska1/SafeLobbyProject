@@ -716,3 +716,264 @@ export function PlayerAvatar({
     </div>
   );
 }
+
+/** Friendly pixel-art hooded cyber-bot mascot giving a thumbs up */
+export function ProfileMascot({ className = "w-36 h-36" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 36 38"
+      className={className}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      style={{ filter: "drop-shadow(0 0 16px rgba(56, 189, 248, 0.36))" }}
+    >
+      {/* Hood & body dark outline */}
+      <path d="M11 4h11v1h2v2h1v3h1v8h-1v2h2v2h1v10h-2v5H8v-5H6V22h2v-2h1v-2H8v-8h1V7h1V5h1V4z" fill="#060e26" />
+      {/* Blue hoodie dome */}
+      <path d="M12 5h9v1h2v2h1v9h-1v1H10v-1H9V8h1V6h2V5z" fill="#1d4ed8" />
+      <rect x="12" y="5" width="7" height="1" fill="#60a5fa" />
+      <rect x="10" y="7" width="2" height="5" fill="#3b82f6" />
+      <rect x="22" y="7" width="1" height="5" fill="#1e3a8a" />
+      {/* Visor face cavity */}
+      <path d="M11 9h11v1h1v6h-1v1H11v-1h-1v-6h1V9z" fill="#050b1f" />
+      <rect x="11" y="9" width="11" height="1" fill="#172554" />
+      {/* Glowing smiling cyan eyes & mouth */}
+      <g className="animate-eye-pulse">
+        <rect x="13" y="12" width="2" height="1" fill="#67e8f9" />
+        <rect x="12" y="13" width="1" height="1" fill="#22d3ee" />
+        <rect x="15" y="13" width="1" height="1" fill="#22d3ee" />
+        <rect x="18" y="12" width="2" height="1" fill="#67e8f9" />
+        <rect x="17" y="13" width="1" height="1" fill="#22d3ee" />
+        <rect x="20" y="13" width="1" height="1" fill="#22d3ee" />
+        <rect x="15" y="15" width="3" height="1" fill="#38bdf8" />
+      </g>
+      {/* Headset band accents */}
+      <rect x="8" y="10" width="2" height="5" fill="#0f172a" />
+      <rect x="8" y="11" width="1" height="3" fill="#38bdf8" />
+      <rect x="23" y="10" width="2" height="5" fill="#0f172a" />
+      <rect x="24" y="11" width="1" height="3" fill="#38bdf8" />
+      {/* Hoodie torso */}
+      <path d="M9 19h15v2h2v10H7V21h2v-2z" fill="#2563eb" />
+      <rect x="9" y="19" width="3" height="12" fill="#3b82f6" />
+      <rect x="21" y="19" width="3" height="12" fill="#1e3a8a" />
+      {/* Hood drawstrings */}
+      <rect x="13" y="19" width="1" height="5" fill="#93c5fd" />
+      <rect x="19" y="19" width="1" height="5" fill="#93c5fd" />
+      {/* Tiny gold/blue shield patch on chest */}
+      <path d="M15 24h3v4h-1v1h-1v-1h-1v-4z" fill="#fbbf24" />
+      <rect x="16" y="25" width="1" height="2" fill="#0ea5e9" />
+      {/* Bottom hoodie hem */}
+      <rect x="9" y="31" width="15" height="2" fill="#1e40af" />
+      {/* Thumbs up hand on right */}
+      <path d="M26 19h2v2h3v5h-5v-7z" fill="#060e26" />
+      <rect x="27" y="19" width="1" height="3" fill="#67e8f9" />
+      <rect x="27" y="22" width="3" height="3" fill="#38bdf8" />
+      <rect x="27" y="23" width="2" height="1" fill="#e0f2fe" />
+    </svg>
+  );
+}
+
+export type ProfileAvatarId = "phantom" | "cyber_girl" | "scout" | "trader";
+
+/** Circular gamer avatar portrait for the Player Profile hero card */
+export function ProfileAvatarPortrait({
+  variant,
+  className = "w-32 h-32",
+}: {
+  variant: ProfileAvatarId;
+  className?: string;
+}) {
+  if (variant === "cyber_girl") {
+    return (
+      <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
+        <defs>
+          <radialGradient id="pgBg" cx="50%" cy="45%" r="58%">
+            <stop offset="0%" stopColor="#1e428a" />
+            <stop offset="68%" stopColor="#0e224d" />
+            <stop offset="100%" stopColor="#07122b" />
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="58" fill="url(#pgBg)" />
+        {/* Hair back */}
+        <path d="M26 58C26 30 42 18 61 18C81 18 93 34 92 56C91 74 87 88 80 96H34C27 84 26 70 26 58Z" fill="#2e1a1a" />
+        {/* Ponytail swoop left */}
+        <path d="M36 32C18 38 14 60 22 76C26 68 30 56 36 48Z" fill="#4f2a22" />
+        <path d="M34 34C24 40 20 52 22 63" stroke="#60a5fa" strokeWidth="2" strokeLinecap="round" opacity="0.55" fill="none" />
+        {/* Hoodie shoulders */}
+        <path d="M18 112C22 92 37 82 60 82C83 82 98 92 102 112Z" fill="#1e293b" stroke="#0b1224" strokeWidth="3" />
+        <path d="M40 86C46 96 52 101 60 101C68 101 74 96 80 86L72 82H48L40 86Z" fill="#334155" />
+        <path d="M48 92V110M72 92V110" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
+        {/* Neck & face */}
+        <rect x="52" y="72" width="16" height="16" rx="6" fill="#f2c4a0" />
+        <path d="M40 48C40 34 50 28 62 28C74 28 83 36 83 51C83 67 74 79 62 79C50 79 40 67 40 48Z" fill="#f7cfb0" />
+        {/* Warm cheek tint */}
+        <ellipse cx="48" cy="63" rx="4.5" ry="2.2" fill="#fb7185" opacity="0.32" />
+        <ellipse cx="75" cy="63" rx="4.5" ry="2.2" fill="#fb7185" opacity="0.32" />
+        {/* Eyes */}
+        <ellipse cx="51" cy="56" rx="4.8" ry="5.5" fill="#0f172a" />
+        <ellipse cx="71" cy="56" rx="4.8" ry="5.5" fill="#0f172a" />
+        <ellipse cx="51" cy="57" rx="3.5" ry="3.2" fill="#38bdf8" />
+        <ellipse cx="71" cy="57" rx="3.5" ry="3.2" fill="#38bdf8" />
+        <circle cx="52.6" cy="53.6" r="1.9" fill="#ffffff" />
+        <circle cx="72.6" cy="53.6" r="1.9" fill="#ffffff" />
+        {/* Smile */}
+        <path d="M56 67C59 70 64 70 67 67" stroke="#7c2d12" strokeWidth="2" strokeLinecap="round" fill="none" />
+        {/* Front bangs */}
+        <path d="M38 48C38 30 50 21 63 22C77 23 86 33 85 50C80 41 74 37 68 42C66 36 61 35 56 44C52 38 46 39 38 48Z" fill="#4f2a22" />
+        <path d="M46 27C56 23 68 24 76 30" stroke="#93c5fd" strokeWidth="2.5" strokeLinecap="round" opacity="0.45" fill="none" />
+        {/* Glowing cyber headset */}
+        <path d="M34 54C34 32 45 20 61 20C77 20 88 32 88 54" stroke="#0f172a" strokeWidth="6" fill="none" />
+        <path d="M35 52C35 33 46 22 61 22C76 22 87 33 87 52" stroke="#38bdf8" strokeWidth="1.8" fill="none" opacity="0.7" />
+        <rect x="28" y="48" width="12" height="22" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+        <circle cx="34" cy="59" r="3.5" fill="#22d3ee" />
+        <rect x="82" y="48" width="11" height="22" rx="5.5" fill="#0f172a" stroke="#38bdf8" strokeWidth="2" />
+        <circle cx="87.5" cy="59" r="3" fill="#22d3ee" />
+        {/* Mic boom */}
+        <path d="M34 69C38 76 47 77 54 74" stroke="#0f172a" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        <circle cx="55" cy="73.5" r="2.2" fill="#38bdf8" />
+      </svg>
+    );
+  }
+
+  if (variant === "phantom") {
+    return (
+      <div className={`flex items-center justify-center rounded-full bg-gradient-to-b from-[#2b1463] to-[#0b061d] p-2 ${className}`}>
+        <HoodedPhantomArt className="h-full w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <PlayerAvatar
+      variant={variant === "trader" ? "trader_cyan" : "scout_teal"}
+      large
+      className={`rounded-full ${className}`}
+    />
+  );
+}
+
+/** Hexagon badge icons used on the Profile dashboard Badges row */
+export function HexProfileBadge({
+  tone,
+  icon,
+  unlocked,
+  className = "w-16 h-16",
+}: {
+  tone: "emerald" | "cyan" | "purple" | "locked";
+  icon: "check" | "mail" | "phantom" | "lock";
+  unlocked: boolean;
+  className?: string;
+}) {
+  const palette = unlocked
+    ? {
+        emerald: {
+          fill: "#0f4f32",
+          fill2: "#0a2b20",
+          stroke: "#4ade80",
+          glow: "rgba(34, 197, 94, 0.58)",
+          iconColor: "#86efac",
+        },
+        cyan: {
+          fill: "#0f467a",
+          fill2: "#082042",
+          stroke: "#38bdf8",
+          glow: "rgba(56, 189, 248, 0.58)",
+          iconColor: "#7dd3fc",
+        },
+        purple: {
+          fill: "#3b1775",
+          fill2: "#180a36",
+          stroke: "#c084fc",
+          glow: "rgba(192, 132, 252, 0.62)",
+          iconColor: "#e879f9",
+        },
+        locked: {
+          fill: "#162442",
+          fill2: "#0c162b",
+          stroke: "#475569",
+          glow: "rgba(15, 23, 42, 0.3)",
+          iconColor: "#64748b",
+        },
+      }[tone]
+    : {
+        fill: "#162442",
+        fill2: "#0c162b",
+        stroke: "#475569",
+        glow: "rgba(15, 23, 42, 0.35)",
+        iconColor: "#64748b",
+      };
+
+  const gradId = `hexGrad_${tone}_${unlocked ? "on" : "off"}_${icon}`;
+
+  return (
+    <svg
+      viewBox="0 0 64 70"
+      className={className}
+      aria-hidden="true"
+      style={{ filter: unlocked ? `drop-shadow(0 0 10px ${palette.glow})` : undefined }}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="32" y1="4" x2="32" y2="66" gradientUnits="userSpaceOnUse">
+          <stop stopColor={palette.fill} />
+          <stop offset="1" stopColor={palette.fill2} />
+        </linearGradient>
+      </defs>
+      <path
+        d="M32 3L59 18.5V51.5L32 67L5 51.5V18.5L32 3Z"
+        fill={`url(#${gradId})`}
+        stroke={palette.stroke}
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 8.5L54 21.2V48.8L32 61.5L10 48.8V21.2L32 8.5Z"
+        fill="none"
+        stroke={palette.stroke}
+        strokeOpacity="0.28"
+        strokeWidth="1.2"
+      />
+      {icon === "check" && (
+        <path
+          d="M32 17L45 22.5V35C45 43.2 39.2 49.4 32 53C24.8 49.4 19 43.2 19 35V22.5L32 17Z"
+          fill={palette.stroke}
+          fillOpacity="0.25"
+          stroke={palette.iconColor}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+      )}
+      {icon === "check" && (
+        <path
+          d="M25.5 34.5L30.2 39.2L39 29.8"
+          fill="none"
+          stroke="#dcfce7"
+          strokeWidth="3.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {icon === "mail" && (
+        <g>
+          <rect x="17" y="24" width="30" height="22" rx="3" fill={palette.iconColor} fillOpacity="0.22" stroke={palette.iconColor} strokeWidth="2.6" />
+          <path d="M18.5 26L32 36.5L45.5 26" fill="none" stroke={palette.iconColor} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {icon === "phantom" && (
+        <g>
+          <path d="M32 16C22 19 17 29 17 42L21 50H43L47 42C47 29 42 19 32 16Z" fill="#090315" stroke={palette.iconColor} strokeWidth="2.2" />
+          <rect x="24" y="32" width="5.5" height="3" fill="#38f2ff" />
+          <rect x="34.5" y="32" width="5.5" height="3" fill="#38f2ff" />
+          <path d="M25 43L32 47L39 43" fill="none" stroke={palette.iconColor} strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+      )}
+      {icon === "lock" && (
+        <g>
+          <path d="M25 32V27A7 7 0 0139 27V32" fill="none" stroke={palette.iconColor} strokeWidth="3.2" strokeLinecap="round" />
+          <rect x="21" y="32" width="22" height="17" rx="3.5" fill={palette.iconColor} fillOpacity="0.28" stroke={palette.iconColor} strokeWidth="2.4" />
+          <circle cx="32" cy="39.5" r="2.2" fill={palette.iconColor} />
+          <rect x="30.9" y="40.5" width="2.2" height="4.5" rx="1" fill={palette.iconColor} />
+        </g>
+      )}
+    </svg>
+  );
+}

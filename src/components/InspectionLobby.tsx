@@ -34,7 +34,13 @@ interface InspectionLobbyProps {
   mission: MissionDef;
   cases: InspectionCase[];
   onExit: () => void;
-  onComplete: (missionId: MissionDef["id"], xpEarned: number, scorePct: number) => void;
+  onComplete: (
+    missionId: MissionDef["id"],
+    xpEarned: number,
+    scorePct: number,
+    correctCount: number,
+    mistakeCount: number
+  ) => void;
 }
 
 const INSPECT_TOOLS: {
@@ -226,9 +232,10 @@ export function InspectionLobby({ mission, cases, onExit, onComplete }: Inspecti
     }
 
     const totalCorrect = Object.values(results).filter((r) => r.correct).length;
+    const totalMistakes = cases.length - totalCorrect;
     const totalXp = Object.values(results).reduce((sum, r) => sum + r.xpEarned, 0);
     const scorePct = Math.round((totalCorrect / cases.length) * 100);
-    onComplete(mission.id, totalXp, scorePct);
+    onComplete(mission.id, totalXp, scorePct, totalCorrect, totalMistakes);
     setFinished(true);
   }
 
